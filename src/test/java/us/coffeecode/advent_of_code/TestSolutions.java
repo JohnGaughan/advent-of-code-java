@@ -97,6 +97,11 @@ extends AbstractTests {
     return tests(Integer.valueOf(2025));
   }
 
+  @TestFactory
+  public DynamicContainer year2026() {
+    return tests(Integer.valueOf(2026));
+  }
+
   private DynamicContainer tests(final Integer year) {
     final String title = "Advent of Code " + year + ": " + resources.getYearTitle(year);
     return DynamicContainer.dynamicContainer(title, testFactory.getTests(new TestContext(year)));

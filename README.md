@@ -29,6 +29,13 @@ I try to keep as much code relevant to a puzzle in its solution class. However, 
 `Point2D` leveraged by multiple solutions. Externalizing these utility classes means I do not have to reinvent them each time,
 and more importantly, these classes can have their own JUnit tests which allows catching bugs if I need to add functionality.
 
+## AI Policy
+
+I do not use any AI to implement, test, find bugs, or otherwise interact with this project in any way. The purpose of this
+project is to serve as a demonstration of my human brain's capabilities to solve problems, implement algorithms, and set up a
+Java and Spring based project. Using artificial intelligence in this project would be completely at odds with demonstrating my
+natural intelligence.
+
 ## Running this Project
 
 You will need a basic Java development environment:
