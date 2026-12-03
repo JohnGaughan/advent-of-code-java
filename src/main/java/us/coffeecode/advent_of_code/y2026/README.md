@@ -52,25 +52,46 @@ identical.
 Day three is all about finding squares in a grid. By now this is a familiar endeavor. Read the input into a 2D boolean array and
 look for patterns.
 
-Both parts scan the input looking for the top-left corner or anchor for the square. For each such occurrence, find candidates for
-the next corner. If found, calculate where the other two corners should be. If they are present, increment the counter that
-tracks all occurrences.
+Scan the grid minus the right column and bottom row looking for trees, or true values. If one is found search for squares that
+use that coordinate as a corner. Each part provides a pluggable algorithm to find candidates for the next corner in the clockwise
+direction.
 
-For part one the scan for the second corner is simple: check to the right along the current row. For each potential corner get
-its distance from the first corner and use that to construct where the two bottom corners will be. Check those next, and be sure
-to perform bounds checking as well.
+Next, iterate all of those candidates. Extrapolate the other two corners and check them. If both are valid, increment a counter
+and keep checking for more squares until this "anchor" point is exhausted. Then repeat for the next starting location. The first
+two points were already checked so we only need to check the second two.
 
-Part two allows rotating the squares so the sides are not nicely aligned along grid lines. The algorithm is similar, with the
-first change being to check a whole rectangle of possibilities for the second corner. To avoid double-counting squares, we assume
-they are rotated zero or more degrees clockwise but less than ninety degrees. This entails searching a rectangle starting one
-unit to the right of the first corner and in the same row or lower.
+When finding all of the "next" corners we do some optimization so the algorithm does not waste time looking at locations that
+cannot possibly be valid, nor does it return candidates that are not valid in the grid.
 
-For each candidate, find the difference for both X and Y coordinates from the first. Combine these deltas with the first two sets
-of coordinates but due to rotational symmetry we actually combine the X deltas with Y coordinates and vice versa.
+The pluggable algorithm takes the grid itself and the first point. Each part is implemented differently.
 
-Perform the same bounds checking and see if those coordinates are true (have trees) just like in the first part.
+Part one has the restriction that squares are grid-aligned, meaning their edges are parallel to the grid itself. This simplifies
+the search quite a bit. We can look at every point to the right of the first point, and imagine swinging that point down. If it
+would be off the bottom of the grid, stop looking. We do this by limiting the search to the right by the number of remaining rows
+below the current point. From here it is a simple stream operation to iterate those X coordinates, build points, filter those
+that are valid in the grid, and returning a collection.
 
-I am not happy with the nested loops but it runs extremely quickly. I may refactor this into something a bit easier to read.
+Part two starts with the same optimization because it also accepts grid-aligned squares. However, it also needs to look down in
+addition to right. It is easier to think of this on a column-by-column basis when understanding this optimization. As we look
+down a column that will swing the next point down and left, but mostly down; and the fourth point left and up, but mostly left.
+We need to limit the search down based on whether those coordinates would actually be in the grid. We do this with two conditions
+and using `Math.min()` to find the more restrictive of the two: if either is out of bounds, then toss this candidate out.
+
+The Y limit is to take the X coordinate of the first point and add the difference between the height of the grid and the current
+X coordinate. The second Y limit is to add both X and Y coordinates of the first point and add one.
+
+As we move left to right in the grid the first limit effective prevents squares where the fourth corner would be out of bounds
+off the left or bottom edges of the grid: moving further away to the right of the first point reduces how far down the grid we
+look. Think of it like trying to wiggle a larger and larger square: it has less room to move, so we do not need to search as low
+in the grid the further right we move that second corner.
+
+The second limit is strictly about the left edge and does not vary based on the position of the second candidate point: there is
+a hard limit to how low we look which is the sum of the first points's coordinates. If we look any lower than this limit then a
+square would swing out of bounds to the left.
+
+There is some overlap in what these two limits enforce, but together we ensure that the first two points that define one edge of
+the square will be completely in-bounds. Later on when actually checking the other corners we do not even need to bother checking
+they are in-bounds because the up-front math already did that.
 
 [1.0]: https://adventofcode.com/2026/day/1
 [2.0]: https://adventofcode.com/2026/day/2

@@ -16,6 +16,11 @@
  */
 package us.coffeecode.advent_of_code.y2026;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.stream.IntStream;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +28,7 @@ import us.coffeecode.advent_of_code.annotation.AdventOfCodeSolution;
 import us.coffeecode.advent_of_code.annotation.Solver;
 import us.coffeecode.advent_of_code.component.InputLoader;
 import us.coffeecode.advent_of_code.component.PuzzleContext;
+import us.coffeecode.advent_of_code.util.Point2D;
 
 @AdventOfCodeSolution(year = 2026, day = 3)
 @Component
@@ -33,60 +39,74 @@ public class Year2026Day03 {
 
   @Solver(part = 1)
   public long calculatePart1(final PuzzleContext pc) {
-    final boolean[][] grid = il.linesAs2dBooleanArray(pc, '#');
-    long squares = 0;
-    // Outer loops: find each upper-left anchor point.
-    for (int y0 = 0; y0 < grid.length - 1; ++y0) {
-      for (int x0 = 0; x0 < grid[y0].length - 1; ++x0) {
-        if (grid[y0][x0]) {
-          // Look right and check each upper-right corner.
-          for (int x1 = x0 + 1; x1 < grid[y0].length; ++x1) {
-            if (grid[y0][x1]) {
-              // Check the other two corners
-              final int y1 = y0 + (x1 - x0);
-              if ((y1 < grid.length) && grid[y1][x0] && grid[y1][x1]) {
-                ++squares;
-              }
-            }
-          }
-        }
-      }
-    }
-    return squares;
+    return calculate(pc, this::rangePartOne);
   }
 
   @Solver(part = 2)
   public long calculatePart2(final PuzzleContext pc) {
+    return calculate(pc, this::rangePartTwo);
+  }
+
+  private long calculate(final PuzzleContext pc, final BiFunction<boolean[][], Point2D, Iterable<Point2D>> s) {
     final boolean[][] grid = il.linesAs2dBooleanArray(pc, '#');
     long squares = 0;
-    // Outer loops: find each upper-left anchor point.
-    for (int y0 = 0; y0 < grid.length - 1; ++y0) {
-      for (int x0 = 0; x0 < grid[y0].length - 1; ++x0) {
-        if (grid[y0][x0]) {
-          // Next search the entire rectangle that is right of the first corner and equal to or below it.
-          for (int y1 = y0; y1 < grid.length; ++y1) {
-            for (int x1 = x0 + 1; x1 < grid[y1].length; ++x1) {
-              if (grid[y1][x1]) {
-                // Calculate where the other corners should be.
-                final int dx = x1 - x0;
-                final int dy = y1 - y0;
-                final int x2 = x0 - dy;
-                final int y2 = y0 + dx;
-                final int x3 = x1 - dy;
-                final int y3 = y1 + dx;
-
-                // Check the other two corners.
-                if ((x2 >= 0) && (x2 < grid[0].length) && (y2 >= 0) && (y2 < grid.length) && (x3 >= 0) && (x3 < grid[0].length)
-                  && (y3 >= 0) && (y3 < grid.length) && grid[y2][x2] && grid[y3][x3]) {
-                  ++squares;
-                }
-              }
-            }
-          }
+    // Iterate over every location in the grid except the right-most column and bottom-most row.
+    for (int y = 0; y < grid.length - 1; ++y) {
+      for (int x = 0; x < grid[y].length - 1; ++x) {
+        // If there is a tree at this location, see how many squares have it as a corner.
+        final Point2D firstCorner = new Point2D(x, y);
+        if (firstCorner.get(grid)) {
+          // The range is where to look for the next corner in the counter-clockwise direction. There may be multiple
+          // locations in this range which have a valid square.
+          squares += countSquares(grid, firstCorner, s.apply(grid, firstCorner));
         }
       }
     }
     return squares;
   }
 
+  private long countSquares(final boolean[][] grid, final Point2D p1, final Iterable<Point2D> secondCorners) {
+    long squares = 0;
+    // Check each candidate second corner in turn.
+    for (final Point2D p2 : secondCorners) {
+      // Calculate where the other corners should be.
+      final int dx = p2.getX() - p1.getX();
+      final int dy = p1.getY() - p2.getY();
+      final Point2D p3 = p1.add(dy, dx);
+      final Point2D p4 = p2.add(dy, dx);
+
+      // Check the other two corners. Bounds checking when finding candidate corners guarantees these points will be
+      // in-bounds, and optimizes out a lot of impossible squares in the process.
+      if (p3.get(grid) && p4.get(grid)) {
+        ++squares;
+      }
+    }
+    return squares;
+  }
+
+  private Iterable<Point2D> rangePartOne(final boolean[][] grid, final Point2D p1) {
+    // Don't go further right than there are rows below: the square would fall off the bottom of the grid.
+    final int xmax = Math.min(grid[0].length, p1.getX() + grid.length - p1.getY());
+    return IntStream.range(p1.getX() + 1, xmax)
+                    .mapToObj(x -> new Point2D(x, p1.getY()))
+                    .filter(p -> p.get(grid))
+                    .toList();
+  }
+
+  private Iterable<Point2D> rangePartTwo(final boolean[][] grid, final Point2D p1) {
+    final List<Point2D> points = new ArrayList<>(400);
+    // Use some basic bounds checking to avoid a lot of points that would define squares that are partially out of
+    // bounds.
+    final int xmax = Math.min(grid[0].length, p1.getX() + grid.length - p1.getY());
+    final int ymax = Math.min(p1.getX() + p1.getY() + 1, grid.length);
+    for (int x = p1.getX() + 1; x < xmax; ++x) {
+      for (int y = p1.getY(); y < Math.min(ymax, p1.getX() + grid.length - x); ++y) {
+        final Point2D p2 = new Point2D(x, y);
+        if (p2.get(grid)) {
+          points.add(p2);
+        }
+      }
+    }
+    return points;
+  }
 }
