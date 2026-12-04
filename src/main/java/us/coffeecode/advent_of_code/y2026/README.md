@@ -93,6 +93,27 @@ There is some overlap in what these two limits enforce, but together we ensure t
 the square will be completely in-bounds. Later on when actually checking the other corners we do not even need to bother checking
 they are in-bounds because the up-front math already did that.
 
+## Day 4: Perilous Pier
+
+[Year 2026, day 4][4.0]
+
+At first, this looks a bit tough: find a string that, when repeated, matches the input string where the `?` character is a
+wildcard. Maybe some sort of regular expression?
+
+It turns out to be a bit simpler than that. Probe the string starting with a size of one and working up to the entire string
+length. Create a probe of that size containing all `?`. Chop the input string into pieces of the same size. Compare the probe to
+each piece in turn by trying to match the two strings. If the probe has a `?` in a particular position, copy the value from the
+string. Otherwise, see if the value in the probe matches the string piece: if it is the same or the string piece contains `?` in
+that location, then it matches. Keep going. If there is a mismatch then abandon this chunk size and try one size larger.
+
+Eventually it will either match or the probe will be the size of the entire input string, giving us the size.
+
+For part one each line is a separate string so add up all the probe lengths. For part two we treat the entire file as one string
+after filtering out newlines. It is the same algorithm but with different input processing.
+
+It turns out to be a fairly simple solution that runs quickly. 
+
 [1.0]: https://adventofcode.com/2026/day/1
 [2.0]: https://adventofcode.com/2026/day/2
 [3.0]: https://adventofcode.com/2026/day/3
+[4.0]: https://adventofcode.com/2026/day/4
