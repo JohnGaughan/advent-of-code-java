@@ -113,7 +113,28 @@ after filtering out newlines. It is the same algorithm but with different input 
 
 It turns out to be a fairly simple solution that runs quickly. 
 
+## Day 5: Rhythmic Factory
+
+[Year 2026, day 5][5.0]
+
+This puzzle starts out looking like a calculator but is actually an exercise in recursion with some arbitrary limitations.
+Specifically, we do not limit recursion based on depth but rather the value calculated. While part one can easily be implemented
+using nested loops I opted for using the same implementation for both and limiting recursion depth. While the depth is a
+parameter stored in a separate repository, I set it to sixteen for part two which was plenty high enough.
+
+The key here like with most recursive puzzles is to use memoization. If we encountered the same number at the same depth of
+recursion previously then there is no need to continue down that branch of the search tree because it is redundant. I am not sure
+why we need to know the depth of recursion as it should not matter for part two, but not including it produces incorrect answers.
+It appears that not factoring in recursion depth omits around half of the solutions.
+
+At each step of recursion we try all of the buttons one after another. If the number did not change then that is the stop
+condition and we abandon that branch. Part one never triggers that condition so it is safe to reuse it. Otherwise, we save that
+number as having been seen and continue recursion if there is more depth remaining in the search tree.
+
+When processing is complete we simply add up all of the numbers encountered in the search which is the answer. 
+
 [1.0]: https://adventofcode.com/2026/day/1
 [2.0]: https://adventofcode.com/2026/day/2
 [3.0]: https://adventofcode.com/2026/day/3
 [4.0]: https://adventofcode.com/2026/day/4
+[5.0]: https://adventofcode.com/2026/day/5
