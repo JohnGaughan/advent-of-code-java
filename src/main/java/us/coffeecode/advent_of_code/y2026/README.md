@@ -133,9 +133,60 @@ number as having been seen and continue recursion if there is more depth remaini
 
 When processing is complete we simply add up all of the numbers encountered in the search which is the answer. 
 
-## Day 6: TBD
+## Day 6: Obscured Airfield
 
 [Year 2026, day 6][6.0]
+
+We are given a directed graph. Based on the problem description the graph is basically a big square laid out like a sheet of
+graph paper where nodes are line intersections and edges are the lines. We can safely assume the square's size is an odd number
+of nodes given the requirement in part one.
+
+There are several ways to solve part one, and the code in this repository is not my first solution. I had to refactor it for part
+two and while I could have kept it I prefer the brevity of reusing the same parsing logic.
+
+First step is to load the input data and build a mapping of each node to its neighbor nodes. I build this with links in both
+directions which is not how the input is supplied, because this makes the next step easier.
+
+Once we have the graph loaded we can allocated a two-dimensional array to hold the square. Because it is a square, we can take
+the square root of the count of nodes in the graph to get the side length.
+
+Next we start by finding one corner to anchor the remainder of the input loading algorithm. Find any node with two neighbors. It
+does not matter which one. Set that at coordinate `(0, 0)`. Next, iterate to the right. At each grid location look left. Pick any
+of its neighbors with fewer than four of its own neighbors that has not already been added. Nodes on the boundary of the square
+are guaranteed to have either two or three neighbors.
+
+Now that we have the top row populated we can iteratively populate the remainder of the grid easily. Moving downward, look at the
+node above. Find its one neighbor that has not already been added. That is the current node.
+
+For part one we simply find the center node's ID. Symmetry is irrelevant: no matter what orientation the grid was loaded in, the
+center will always be the same.
+
+Part two was a bit more work, but it reminded me of [Year 2020, Day 20: Jurassic Jigsaw][6.1]. That puzzle was literally a
+puzzle: we needed to take a bunch of jumbled up pieces of a bigger image and perform various transformations on them until they
+fit together into a much larger image, then perform additional analysis on it.
+
+Transforming the grid itself would be tedious and messy, and continuously copy irrelevant data since we only care about four
+nodes in the graph. Instead, the algorithm loads the constraints which are simply the node IDs we use to orient the grid as well
+as their desired coordinates. Three non-colinear points define a plane in geometry, but the same three define the transformations
+in this context.
+
+We then locate the three nodes in the grid.
+
+The goal for the next part is to identify the pattern, or relative positioning, of the three given points. If we find the same
+pattern then we can do math to get the answer for the fourth node.
+
+Next we iterate through twelve transformations in two groups. Rotation can be any of 0°, 90°, 180°, or 270°. Flipping or
+mirroring can be any of none, X-direction, or Y-direction. Flipping in both is equivalent to rotation by 180° so we ignore that.
+
+For each transformation we apply it to the locations we looked up earlier. We get the difference between the constraint's desired
+coordinates and its corresponding node's actual coordinates. If the three offsets are identical then we found the correct
+transformation. Apply that transformation to the target node's actual location, then add the offset we just found.
+
+Convert the resulting point object into a string and that is the answer.
+
+This algorithm is quite efficient, running in under 10ms on my hardware. Typically these graph problems have some sort of
+deliberate performance speed bump that requires optimization to overcome, such as memoization or simply ignoring entire branches
+of the search tree. Thankfully this graph is a basic grid and we don't need to do any traditional graph traversals.
 
 ## Day 7: TBD
 
@@ -167,6 +218,7 @@ When processing is complete we simply add up all of the numbers encountered in t
 [4.0]: https://adventofcode.com/2026/day/4
 [5.0]: https://adventofcode.com/2026/day/5
 [6.0]: https://adventofcode.com/2026/day/6
+[6.1]: https://adventofcode.com/2020/day/20
 [7.0]: https://adventofcode.com/2026/day/7
 [8.0]: https://adventofcode.com/2026/day/8
 [9.0]: https://adventofcode.com/2026/day/9
