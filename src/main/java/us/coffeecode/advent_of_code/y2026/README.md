@@ -188,9 +188,66 @@ This algorithm is quite efficient, running in under 10ms on my hardware. Typical
 deliberate performance speed bump that requires optimization to overcome, such as memoization or simply ignoring entire branches
 of the search tree. Thankfully this graph is a basic grid and we don't need to do any traditional graph traversals.
 
-## Day 7: TBD
+## Day 7: Lava Flows
 
 [Year 2026, day 7][7.0]
+
+We start the second half of Advent of Code 2026 with a linear algebra problem, although that is not obvious until part two.
+
+We are given around 900 instructions in one of three forms:
+
+* A is at x,y
+* A is x,y from B
+* A is between B and C
+
+Where the final type means A is at the _midpoint_ of the line segment `BC`. More precisely, its X and Y coordinates are each the
+average of B's and C's.
+
+There appear to be two disjoint sets of locations in the file. Part one has us search for the location `SHOVEL` which is trivial
+to do using basic searching as we encounter locations. The rule for `SHOVEL` references other locations which reference others
+and so on. If we visualize this as a tree structure with `SHOVEL` at the top, then all of the leaf nodes have rules of the first
+form which are easy to resolve.
+
+Part two is a lot trickier. At first it might appear that we need to find an `X` pattern in the output if we print the locations
+to an image, but no, we need to find the location identified by `X`. However, it is not actually defined anywhere in the input:
+it is only ever referenced on the right-hand side of a rule. Furthermore, the left-hand of the rules, `A` above, are not unique:
+a single location may have several rules that define it. That means we cannot simply load input rules into a hash map and use the
+left-hand location (`A`) as the key.
+
+Furthermore, there are _many_ examples of variables never being defined anywhere. This is not as simple as inverting a single
+rule and coming up with our own rule to make a simple "part one" solution work. This is far more complicated than that.
+
+Instead, we need to consider each rule as a pair of equations, one each for X and Y:
+
+* Ax = x and Ay = y
+* Ax = Bx + x and Ay = By + y
+* 2Ax = Bx + Cx and 2Ay = By + Cy
+
+There will be locations that have multiple definitions. Transitively, we can eliminate them. If `A = B` and `B = C`, then `A = C`
+and we can forget about B. There are other cases where locations are the same, but with different identifiers. For example:
+
+* A is at 10,10
+* B is 2,2 from A 
+* C is 2,2 from A 
+
+This means that `B = C`.
+
+Locations may also not be fixed points, they may be truly variable. There are better explanations than I can give, but some
+systems of equations are set up such that some of the variables do not matter as far as their actual location goes. All that
+matters is that other equations reference them and that transitive dependency will define locations that actually matter for
+finding the answer to the puzzle.
+
+This is all rather complex and there are several ways to solve this. My linear algebra is a bit weak compared to other math I am
+actually good at, so I opted for plugging these equations into [Z3][7.1] and letting that library find the answer. This is what I
+did for [Year 2025 Day 10: Factory][7.2] as well so I was already familiar with it.
+
+The only issue I found is that while coordinates are all given as integers and the answer has integer coordinates, it appears
+that intermediate values are rational instead of integers. This may be due to the `between` instructions dividing by two to get
+an average of two values, but Z3 may be doing other stuff under the hood that I cannot see. Regardless, I had to use
+[real math][7.3] instead of [integer math][7.4] to get the correct answer.
+
+Finally, the Z3 solution works for both parts. I scrapped the naive implementation I wrote for part one and use the same solver
+for both.
 
 ## Day 8: TBD
 
@@ -220,6 +277,10 @@ of the search tree. Thankfully this graph is a basic grid and we don't need to d
 [6.0]: https://adventofcode.com/2026/day/6
 [6.1]: https://adventofcode.com/2020/day/20
 [7.0]: https://adventofcode.com/2026/day/7
+[7.1]: https://github.com/tudo-aqua/z3-turnkey
+[7.2]: https://adventofcode.com/2025/day/10
+[7.3]: https://en.wikipedia.org/wiki/Real_number
+[7.4]: https://en.wikipedia.org/wiki/Integer
 [8.0]: https://adventofcode.com/2026/day/8
 [9.0]: https://adventofcode.com/2026/day/9
 [10.0]: https://adventofcode.com/2026/day/10
