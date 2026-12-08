@@ -58,7 +58,6 @@ public class Year2026Day08 {
     // If we are looking for a character past the seed itself, undo the calculation that got it to that point. Repeat
     // until we found the original seed character corresponding to the out-of-range index.
     long str_pos = i;
-    System.out.println(str_pos);
     while (str_pos >= seed.length()) {
       // Find the current position in terms of where it is in the characters that were added, which means ignore the
       // seed length.
@@ -80,9 +79,7 @@ public class Year2026Day08 {
       // Find the character from which the current one was copied. This will be the step number plus the offset
       // calculated above with an off-by-one correction as described earlier.
       str_pos = t_n + offset - 1;
-      System.out.println(str_pos);
     }
-    System.out.println();
     return seed.codePointAt((int) str_pos);
   }
 
