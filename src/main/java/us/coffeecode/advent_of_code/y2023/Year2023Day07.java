@@ -49,7 +49,7 @@ public class Year2023Day07 {
 
   public long calculate(final PuzzleContext pc) {
     final boolean wildcardsEnabled = pc.getBoolean("WildcardsEnabled");
-    final List<Hand> hands = il.linesAsObjectsMutable(pc, s -> parse(s, wildcardsEnabled), SPLIT);
+    final List<Hand> hands = il.linesAsObjects(pc, s -> parse(s, wildcardsEnabled), SPLIT);
     Collections.sort(hands, (a, b) -> compare(a, b, wildcardsEnabled));
     return IntStream.range(0, hands.size())
                     .mapToLong(i -> (i + 1) * hands.get(i).bid)

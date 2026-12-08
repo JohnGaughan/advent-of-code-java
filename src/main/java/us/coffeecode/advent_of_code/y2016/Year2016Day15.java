@@ -63,7 +63,7 @@ public final class Year2016Day15 {
 
   /** Get the input data for this solution. */
   private List<Disc> getInput(final PuzzleContext pc) {
-    final List<Disc> discs = il.linesAsObjectsMutable(pc, Disc::make);
+    final List<Disc> discs = il.linesAsObjects(pc, Disc::make);
     if (pc.getBoolean("BonusDiscEnabled")) {
       discs.add(Disc.make(pc.getString("BonusDisc")));
     }

@@ -214,7 +214,7 @@ public class InputLoader {
   public <T> List<T> fileAsObjectsFromCodePoints(final PuzzleContext pc, final IntFunction<T> f) {
     return IntStream.of(fileAsCodePoints(pc))
                     .mapToObj(f)
-                    .toList();
+                    .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
@@ -230,7 +230,7 @@ public class InputLoader {
   public <T> List<T> fileAsObjectsFromSplit(final PuzzleContext pc, final Pattern split, final Function<String, T> f) {
     return Arrays.stream(split.split(fileAsString(pc).trim()))
                  .map(f)
-                 .toList();
+                 .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
@@ -339,7 +339,7 @@ public class InputLoader {
   public <T> List<T> groupsAsObjects(final PuzzleContext pc, final Function<List<String>, T> f) {
     return groups(pc).stream()
                      .map(f)
-                     .toList();
+                     .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
@@ -350,7 +350,11 @@ public class InputLoader {
    */
   public List<String> lines(final PuzzleContext pc) {
     try {
-      return Files.readAllLines(path(pc));
+      List<String> lines = Files.readAllLines(path(pc));
+      if (!(lines instanceof ArrayList<String>)) {
+        lines = new ArrayList<>(lines);
+      }
+      return lines;
     }
     catch (final IOException ex) {
       throw new RuntimeException(ex);
@@ -495,7 +499,7 @@ public class InputLoader {
                     .map(s -> s.codePoints()
                                .map(i -> i - '0')
                                .toArray())
-                    .toList();
+                    .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
@@ -594,7 +598,7 @@ public class InputLoader {
   public <T> List<T> linesAsObjects(final PuzzleContext pc, final Function<String, T> f) {
     return lines(pc).stream()
                     .map(f)
-                    .toList();
+                    .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
@@ -649,20 +653,6 @@ public class InputLoader {
   }
 
   /**
-   * Get the contents of the file by line, and translate those lines into one object per line.
-   *
-   * @param <T> the type of object to construct.
-   * @param pc Puzzle context containing metadata necessary to find the relevant input file.
-   * @param f function that converts a string line into an object.
-   * @return a list of objects, one per line in the file. This list is mutable.
-   */
-  public <T> List<T> linesAsObjectsMutable(final PuzzleContext pc, final Function<String, T> f) {
-    return lines(pc).stream()
-                    .map(f)
-                    .collect(Collectors.toCollection(ArrayList::new));
-  }
-
-  /**
    * Get the contents of the file by line, and translate those lines into one object per line. Each line will be split
    * by the provided pattern before being handed to the function that builds each object.
    *
@@ -672,7 +662,7 @@ public class InputLoader {
    * @param split pattern that splits each line into a string array.
    * @return a list of objects, one per line in the file. This list is mutable.
    */
-  public <T> List<T> linesAsObjectsMutable(final PuzzleContext pc, final Function<String[], T> f, final Pattern split) {
+  public <T> List<T> linesAsObjects(final PuzzleContext pc, final Function<String[], T> f, final Pattern split) {
     return lines(pc).stream()
                     .map(s -> split.split(s))
                     .map(f)
@@ -689,7 +679,7 @@ public class InputLoader {
   public List<List<String>> linesAsStrings(final PuzzleContext pc, final Pattern split) {
     return lines(pc).stream()
                     .map(s -> Arrays.asList(split.split(s.trim())))
-                    .toList();
+                    .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
@@ -705,8 +695,8 @@ public class InputLoader {
                     .map(s -> Arrays.asList(split.split(s.trim()))
                                     .stream()
                                     .skip(skip)
-                                    .toList())
-                    .toList();
+                                    .collect(Collectors.toCollection(ArrayList::new)))
+                    .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
