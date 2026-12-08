@@ -249,9 +249,71 @@ an average of two values, but Z3 may be doing other stuff under the hood that I 
 Finally, the Z3 solution works for both parts. I scrapped the naive implementation I wrote for part one and use the same solver
 for both.
 
-## Day 8: TBD
+## Day 8: Word Pass
 
 [Year 2026, day 8][8.0]
+
+We are given an algorithm to take a string and expand it to arbitrary length using well-defined rules. We then need to read
+characters from that string. Part one was easy enough to brute force but if you have been doing Advent of Code for any length of
+time then you know what is coming in part two.
+
+Given a location deep in the output string it is infeasible to generate the text and look it up directly. Instead, we need to
+work backwards and find where each character we need to read from the output was copied from. Then do this again and again until
+we have an index in the original seed string.
+
+My implementation does this in a loop in a function that takes a string index. While the index is greater than the greatest index
+in the string we loop to reduce it.
+
+First, given an index out of bounds of the original string, we need to know its ordinal in terms of characters added. For
+example: given a seed string of length five, index eight was the third character added.
+
+Next, the key insight is that characters are added in groups for each step of the puzzle's algorithm where the count of
+characters added increments in a set pattern: the [triangular numbers][8.1]. This sequence is a staple of basic number theory and
+has previously shown up a few times in Advent of Code.
+
+If we take the triangular number formula `T(n) = n(n+1)/2` and solve for `n` with integer coefficients we get
+`0 = n^2 + n - 2T(n)`. This is a quadratic in terms of the input to the triangle function which is what we need for the next
+part of the solution. We cannot factor this in the general case because `T(n)` is itself a variable that changes at each step of
+the algorithm. So we apply the quadratic formula and take the positive branch: the negative branch is guaranteed to provide a
+negative answer which is not useful for solving the problem.
+
+We are left with `n = (sqrt(1 + 8T(n)) - 1)/2` after simplifying. However, there is a subtle issue here: we are dealing with
+integers which creates an off-by-one edge case.
+
+Consider T(4) = 10. If we have the index 10, the discriminant is a perfect square, 81, and the formula gives us 4 back. If we
+instead plug in 9 we also want to get back 4 because that was added in the same step: however, the integer square root rounds
+down as does division by 2 and we instead get back 3. The code makes some slight adjustments to account for this such that every
+index added in step `n` returns `n` from this calculation.
+
+We now have three numbers using which we can find the previous index from which the current character would have been copied had
+we actually been copying numbers:
+
+* The number `n` which is the step number of the algorithm. This doubles as the source index from which characters would have
+  been copied.
+
+* The value `T(n)` which is the total number of characters copied by that step. This double as the index of the final character
+  copied in step `n`.
+
+* The current index `x` between the first and last characters copied.
+
+Since characters are reversed when copied we then get the distance from `x` to `T(n)`. We reflect this back to the start of the
+added characters, or `n`. Add in the seed length to get the "real" index and we have a new index and go back to the top of the
+loop to keep going until it breaks.
+
+One thing that is slightly confusing here is mixing the index into the full virtual string with the index of what was added after
+the seed. The second index, `x` in the code, is used for calculations with the triangle number. When we get the offset value it
+cancels out because it is both added and subtracted, although that is hidden behind local variables. This is why the offset value
+used to set a new string position lines up correctly.
+
+This algorithm runs extremely quickly. The string position reduces at each step starting out very rapidly then slowing down near
+the end. The loop iterates three or four times for each character in part one but only six or seven times in part two. Increasing
+the string index by a massive amount only doubles the number of iterations. At first glance it is tempting to say it runs in
+`O(log(n))` time but this is not the case: it is actually `O(sqrt(n))`. This is because it is undoing a quadratic and uses the
+integer square root function, but there is another indicator which is for smaller inputs it runs worse than in logarithmic time.
+
+Either way, it runs in a trivial amount of time given the input was clearly designed to fit inside a 64-bit signed integer
+considering the multiplication by 8 (bitshift left by 3) which _barely_ fits. Making this string any larger would require
+`BigInteger`.
 
 ## Day 9: TBD
 
@@ -282,6 +344,7 @@ for both.
 [7.3]: https://en.wikipedia.org/wiki/Real_number
 [7.4]: https://en.wikipedia.org/wiki/Integer
 [8.0]: https://adventofcode.com/2026/day/8
+[8.1]: https://en.wikipedia.org/wiki/Triangular_number
 [9.0]: https://adventofcode.com/2026/day/9
 [10.0]: https://adventofcode.com/2026/day/10
 [11.0]: https://adventofcode.com/2026/day/10
