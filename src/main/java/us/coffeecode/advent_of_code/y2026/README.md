@@ -319,7 +319,49 @@ considering the multiplication by 8 (bitshift left by 3) which _barely_ fits. Ma
 
 [Year 2026, day 9][9.0]
 
-## Day 10: TBD
+This puzzle is about constructing a route through a grid such that it forms one big loop. It appears simple enough at first but
+there are plenty of opportunities for mistakes when writing a solution.
+
+Performance turned out to be a big issue here so I ended up with a fairly optimized solution that relies on bitwise operations.
+
+Each element in the grid has two integer attributes:
+
+* Direction is an integer where four bits represent each of the four cardinal directions. This stores the directions that a
+  particular location can use for connecting to neighbors.
+
+* Color is used to track which locations are connected. Part two's implementation adds this attribute to check for transitive
+  connections: more on this below.
+
+Loading the input actually does some of the work. We load the input file into an array and use that to initialize a 2D array of
+location objects. Based on the characters in the input and their locations we can immediately turn off some potential connections
+or directions. Locations on the edge, for example, cannot connect off the edge. Obstructions have no connections. Given circuit
+traces tell us that a location has only two connections. Damaged locations have all four connections.
+
+Part one performs the simple context-based pruning. Iterate over the locations and see which ones have impossible connections:
+primarily, this is if a location has connections to two solved locations then we can remove its connections to any other
+neighbors. Being "solved" simply means a location has exactly two directions defined.
+
+Repeat this until the algorithm does not modify anything and we have the answer to part one.
+
+For part two we need more. It runs a coloring algorithm that starts out running the first algorithm then coloring the entire
+grid such that locations that are solved and connected to each other all have the same color. Then we iterate through the grid
+and check adjacent neighbors that are both unsolved, meaning more than two directions still defined.
+
+For each pair, check their defined directions that do not point to each other. For each direction see if the target location has
+a color: if so, collect it. Then check the colors against each other: if there are any in common, sever the connection between
+these two locations and keep going.
+
+If this makes any changes then start over: run the part one algorithm now that we made changes that it cannot make, recolor the
+grid, and repeat until there are no more changes. Then score the grid.
+
+I am not sure if this works because the input is carefully constructed to make it work or if it is some property of there needing
+to be a single loop. I feel like it is probably the latter, similar to a Sudoku that is missing most of its numbers but still has
+a single solution. There are enough rules in place to make this work that we necessarily run into certain types of bottlenecks
+that this algorithm can solve.
+
+Other solutions I came up with worked but were extremely slow: this runs in under 90ms for part two.
+
+## Day 10: Icy Expanse
 
 [Year 2026, day 10][10.0]
 
