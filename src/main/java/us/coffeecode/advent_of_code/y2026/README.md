@@ -315,7 +315,7 @@ Either way, it runs in a trivial amount of time given the input was clearly desi
 considering the multiplication by 8 (bitshift left by 3) which _barely_ fits. Making this string any larger would require
 `BigInteger`.
 
-## Day 9: TBD
+## Day 9: Peaceful Parlor
 
 [Year 2026, day 9][9.0]
 
