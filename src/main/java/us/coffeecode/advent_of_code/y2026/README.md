@@ -365,6 +365,20 @@ Other solutions I came up with worked but were extremely slow: this runs in unde
 
 [Year 2026, day 10][10.0]
 
+Today is a maze puzzle with a predictable twist.
+
+Input parsing turns the file into a list of list of puzzles which works for both parts. A maze consists of a start, an end, and a
+map where the keys are all the valid locations and the values are the distances from the goal. The input parsing runs a recursive
+method that works backward from the end to get the distance to it from each location.
+
+Part one simply looks up the answer directly because the cost for the start was already calculated.
+
+Part two uses the A\* search algorithm in parallel between all of the mazes in a group at the same time. The heuristic is a
+combination of the greatest distance to the end at each step plus the number of steps. The reason is for two states with equal
+positions we want to bury the one that took more steps to get there.
+
+This is slow, but it works.
+
 ## Day 11: TBD
 
 [Year 2026, day 11][11.0]
