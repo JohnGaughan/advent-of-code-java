@@ -379,11 +379,11 @@ positions we want to bury the one that took more steps to get there.
 
 This is slow, but it works.
 
-## Day 11: TBD
+## Day 11: Sprawling Warehouse
 
 [Year 2026, day 11][11.0]
 
-## Day 12: TBD
+## Day 12: Unfathomable Workshop
 
 [Year 2026, day 12][12.0]
 
