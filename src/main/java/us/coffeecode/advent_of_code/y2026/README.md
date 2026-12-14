@@ -383,6 +383,43 @@ This is slow, but it works.
 
 [Year 2026, day 11][11.0]
 
+Part one is fairly straightforward. Parse the instructions into a data structure and execute them. This returns a single value
+which is the answer.
+
+Part two is trickier, of course. We start with a value and run the calculations in reverse. This is easy for regular calculations
+but creates multiple answers with conditional expressions. Consider the following simple program:
+
+1. acc = acc + 2 if acc < 2026
+
+Two values produce the desired result of 2026:
+
+* 2024 is less than 2026, so we add two to get the 2026 that we start with (remember this is reversed).
+* 2026 itself works because it fails the conditional check and remains unchanged.
+
+The program instructions are careful crafted to create these splits when running in reverse and generate an enormous amount of
+program inputs. My answer was in the order of magnitude of hundreds of trillions, or around 46-50 bits. Tracking this using a set
+or anything else that tracks them individually is simply not feasible. The numbers also will not fit in a 32 bit integer so we
+must use 64 bit long integers.
+
+I opted for using range objects to track the start and end of consecutive values that work. The range class I wrote handles some
+of the low-level work such as merging and sorting ranges to keep the quantity of range objects reasonable.
+
+The program logic is fairly simple. Start with a range of (2026, 2026) where ranges are inclusive at both ends and each step
+operates on a sorted list of ranges. For each instruction simply reverse it. If it is not conditional then we are done: add it to
+the results. If it is conditional then apply conditional logic below and put all of the results in the new list. Sort and merge
+the list of ranges and process the new instruction using the new ranges.
+
+Conditional logic is fairly straightforward and simple but getting there hurt my brain a bit. We branch based on whether the
+conditional is less-than or greater-than but the logic is equivalent, just reversed. Consider less-than.
+
+We need to know what part of the newly-calculated range is valid for the condition, so get the intersection of the new range with
+all long values from the minimum value to one less than the conditional number. This represents the part of the range that passed
+the range check and was calculated. Then we need to find all numbers that failed the range check and passed through unchanged:
+this is the intersection of the old range and all values equal to or greater than the conditional value. If either intersection
+exists, add it to the list of result ranges.
+
+This runs extremely fast despite the combined output ranges representing a huge amount of integers.
+
 ## Day 12: Unfathomable Workshop
 
 [Year 2026, day 12][12.0]

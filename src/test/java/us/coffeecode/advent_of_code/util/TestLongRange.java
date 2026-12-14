@@ -19,6 +19,7 @@ package us.coffeecode.advent_of_code.util;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -302,23 +303,30 @@ extends AbstractTests {
     final LongRange range1 = new LongRange(1, 8);
     final LongRange range2 = new LongRange(6, 10);
     final LongRange expected = new LongRange(6, 8);
-    Assertions.assertEquals(expected, range1.intersection(range2));
-    Assertions.assertEquals(expected, range2.intersection(range1));
+    final Optional<LongRange> actual1 = range1.intersection(range2);
+    final Optional<LongRange> actual2 = range2.intersection(range1);
+    Assertions.assertTrue(actual1.isPresent());
+    Assertions.assertTrue(actual2.isPresent());
+    Assertions.assertEquals(expected, actual1.get());
+    Assertions.assertEquals(expected, actual2.get());
   }
 
   @Test
-  public void testIntersectionReflective() {
+  public void testIntersectionReflexive() {
     final LongRange range1 = new LongRange(1, 8);
-    final LongRange intersection = range1.intersection(range1);
-    Assertions.assertEquals(range1, intersection);
+    final Optional<LongRange> intersection = range1.intersection(range1);
+    Assertions.assertTrue(intersection.isPresent());
+    Assertions.assertEquals(range1, intersection.get());
   }
 
   @Test
   public void testIntersectionNo() {
     final LongRange range1 = new LongRange(1, 8);
     final LongRange range2 = new LongRange(9, 12);
-    Assertions.assertNull(range1.intersection(range2));
-    Assertions.assertNull(range2.intersection(range1));
+    Assertions.assertTrue(range1.intersection(range2)
+                                .isEmpty());
+    Assertions.assertTrue(range2.intersection(range1)
+                                .isEmpty());
   }
 
   @Test

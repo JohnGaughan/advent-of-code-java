@@ -93,6 +93,7 @@ public class Year2023Day05 {
         if (input.overlaps(mapping.src)) {
           // Map the part that overlaps.
           result.add(input.intersection(mapping.src)
+                          .get()
                           .shift(mapping.shift));
           // Copy the part below the range, if anything.
           if (input.getX1() < mapping.src.getX1()) {

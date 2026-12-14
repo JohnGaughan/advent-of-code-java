@@ -16,7 +16,9 @@
  */
 package us.coffeecode.advent_of_code.y2026;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,7 @@ import us.coffeecode.advent_of_code.annotation.AdventOfCodeSolution;
 import us.coffeecode.advent_of_code.annotation.Solver;
 import us.coffeecode.advent_of_code.component.InputLoader;
 import us.coffeecode.advent_of_code.component.PuzzleContext;
+import us.coffeecode.advent_of_code.util.LongRange;
 
 @AdventOfCodeSolution(year = 2026, day = 11)
 @Component
@@ -38,16 +41,20 @@ public class Year2026Day11 {
   public long calculatePart1(final PuzzleContext pc) {
     long acc = 2026;
     for (final Instruction inst : getInstructions(pc)) {
-      if ((inst.comp == null) || inst.comp.check(acc)) {
-        acc = inst.apply(acc);
-      }
+      acc = inst.apply(acc);
     }
     return acc;
   }
 
   @Solver(part = 2)
   public long calculatePart2(final PuzzleContext pc) {
-    return Long.MIN_VALUE;
+    List<LongRange> ranges = List.of(new LongRange(2026, 2026));
+    for (final Instruction inst : getInstructions(pc).reversed()) {
+      ranges = inst.applyReverse(ranges);
+    }
+    return ranges.stream()
+                 .mapToLong(LongRange::sizeInclusive)
+                 .sum();
   }
 
   private List<Instruction> getInstructions(final PuzzleContext pc) {
@@ -88,15 +95,66 @@ public class Year2026Day11 {
       }
       return acc > value;
     }
+
+    List<LongRange> applyReverse(final LongRange oldRange, final LongRange newRange) {
+      final List<LongRange> results = new ArrayList<>();
+      if (less) {
+        final Optional<LongRange> newIntersection = newRange.intersection(new LongRange(Long.MIN_VALUE, value - 1));
+        if (newIntersection.isPresent()) {
+          results.add(newIntersection.get());
+        }
+        final Optional<LongRange> oldIntersection = oldRange.intersection(new LongRange(value, Long.MAX_VALUE));
+        if (oldIntersection.isPresent()) {
+          results.add(oldIntersection.get());
+        }
+      }
+      else {
+        final Optional<LongRange> newIntersection = newRange.intersection(new LongRange(value + 1, Long.MAX_VALUE));
+        if (newIntersection.isPresent()) {
+          results.add(newIntersection.get());
+        }
+        final Optional<LongRange> oldIntersection = oldRange.intersection(new LongRange(Long.MIN_VALUE, value));
+        if (oldIntersection.isPresent()) {
+          results.add(oldIntersection.get());
+        }
+      }
+      return results;
+    }
   }
 
   private record Instruction(long addend, boolean accNegated, Comparison comp) {
 
-    long apply(final long acc) {
-      if (accNegated) {
-        return addend - acc;
+    public long apply(final long acc) {
+      if ((comp == null) || comp.check(acc)) {
+        if (accNegated) {
+          return addend - acc;
+        }
+        return addend + acc;
       }
-      return addend + acc;
+      return acc;
+    }
+
+    public List<LongRange> applyReverse(final List<LongRange> acc) {
+      final List<LongRange> newRanges = new ArrayList<>(acc.size());
+      for (final LongRange oldRange : acc) {
+        final LongRange newRange = applyReverse(oldRange);
+        if (comp == null) {
+          newRanges.add(newRange);
+        }
+        else {
+          newRanges.addAll(comp.applyReverse(oldRange, newRange));
+        }
+      }
+      return LongRange.merge(newRanges);
+    }
+
+    private LongRange applyReverse(final LongRange range) {
+      if (accNegated) {
+        final long x1 = addend - range.getX1();
+        final long x2 = addend - range.getX2();
+        return new LongRange(Math.min(x1, x2), Math.max(x1, x2));
+      }
+      return new LongRange(range.getX1() - addend, range.getX2() - addend);
     }
   }
 

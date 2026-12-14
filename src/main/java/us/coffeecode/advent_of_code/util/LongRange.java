@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.LongStream;
 
 /**
@@ -120,13 +121,13 @@ implements Comparable<LongRange> {
     return null;
   }
 
-  public LongRange intersection(final LongRange r) {
+  public Optional<LongRange> intersection(final LongRange r) {
     long x1 = Math.max(_x1, r._x1);
     long x2 = Math.min(_x2, r._x2);
     if (x2 < x1) {
-      return null;
+      return Optional.empty();
     }
-    return new LongRange(x1, x2);
+    return Optional.of(new LongRange(x1, x2));
   }
 
   public long[] getRangeXExclusive() {
